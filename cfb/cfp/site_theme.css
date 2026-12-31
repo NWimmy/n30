@@ -670,3 +670,22 @@ Schedule tables carry, whose column order is identical on both sites. */
 .report-table.sticky-matchup th:nth-child(n+8):nth-child(-n+10),
 .report-table.sticky-matchup td:nth-child(n+8):nth-child(-n+10) { text-align: left; padding-left: 12px; }
 /* padding-left: left-aligned, Mkt Win % otherwise sat flush against the shaded Win % cell. */
+
+/* Model Performance tab (CFB, added 2026-12-04): short summary tables -- no 720px minimum (that
+is tuned for the 13-column conference tables), numbers in the mono face, right-aligned. */
+.report-table.perf-table { min-width: 0; }
+.report-table.perf-table td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.report-table.perf-table th:not(:first-child) { text-align: right; }
+
+/* Weekly Schedule, CFP view (2026-12-31): one full-width header row per round/bowl
+("Quarterfinal · Rose Bowl"). Not pinned on phones -- the sticky first-column rules above would
+otherwise squeeze this colspan cell to 74px. */
+.report-table tr.round-row td {
+  text-align: left; font-weight: 700; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--ink-sec); background: var(--surface); padding-top: 14px; border-bottom: 1px solid var(--gridline);
+}
+@media (max-width: 640px) {
+  .report-table.sticky-matchup tr.round-row td {
+    position: static; width: auto; min-width: 0; max-width: none; box-shadow: none;
+  }
+}
