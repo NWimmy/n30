@@ -4,73 +4,284 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>N30</title>
+<meta name="description" content="N30: sports models and a US stock market dashboard, built in the open.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MiA3MiI+PHBhdGggZD0iTTQsNjAgQzE0LDU5IDIwLDU1IDI2LDQ0IEMzMCwzNiAzMiwxMCAzNiwxMCBDNDAsMTAgNDIsMzYgNDYsNDQgQzUyLDU1IDU4LDU5IDY4LDYwIEw2OCw2MCBMNCw2MCBaIiBmaWxsPSIjMkE3OEQ2IiBmaWxsLW9wYWNpdHk9IjAuNCIgc3Ryb2tlPSJub25lIj48L3BhdGg+PHBhdGggZD0iTTQsNjAgQzE0LDU5IDIwLDU1IDI2LDQ0IEMzMCwzNiAzMiwxMCAzNiwxMCBDNDAsMTAgNDIsMzYgNDYsNDQgQzUyLDU1IDU4LDU5IDY4LDYwIiBmaWxsPSJub25lIiBzdHJva2U9IiMyQTc4RDYiIHN0cm9rZS13aWR0aD0iOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48L3BhdGg+PC9zdmc+">
 <style>
+  /* Same tokens as the sports (site_theme.css) and markets sections */
   :root {
-    --page: #f6f3ec; --surface: #fffdf8; --ink: #17140f; --ink-sec: #676151; --ink-muted: #948d7a;
-    --border: rgba(23,20,15,0.10); --pos: #2a78d6;
+    --page: #f6f3ec; --surface: #fffdf8; --surface-2: #f1ece1; --ink: #17140f; --ink-sec: #676151; --ink-muted: #948d7a;
+    --gridline: #e6e0d2; --border: rgba(23,20,15,0.10); --pos: #2a78d6; --neg: #e34948; --pos-soft: rgba(42,120,214,0.10);
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --page: #0c110e; --surface: #141a16; --ink: #f4f6f2; --ink-sec: #a8b0a4; --ink-muted: #7c847a;
-      --border: rgba(244,246,242,0.10); --pos: #3987e5;
+      --page: #0c110e; --surface: #141a16; --surface-2: #1b231e; --ink: #f4f6f2; --ink-sec: #a8b0a4; --ink-muted: #7c847a;
+      --gridline: #263029; --border: rgba(244,246,242,0.10); --pos: #3987e5; --neg: #e66767; --pos-soft: rgba(57,135,229,0.14);
     }
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    background: var(--page); color: var(--ink); padding: 48px 20px 64px;
-  }
-  .wrap { max-width: 720px; margin: 0 auto; }
-  .eyebrow {
-    font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
-    font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase;
-    color: var(--ink-muted); margin: 0 0 10px; display: flex; align-items: center; gap: 10px;
-  }
-  .eyebrow::before { content: ""; width: 18px; height: 2px; background: var(--pos); display: inline-block; }
-  .brand { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
-  .brand-mark { width: 30px; height: 30px; flex: none; }
-  .brand h1 { margin: 0; }
-  h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
-  .subhead { color: var(--ink-sec); font-size: 15px; line-height: 1.6; margin: 0 0 36px; max-width: 560px; }
-  .section-cards { display: grid; gap: 14px; }
-  .card {
-    display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 20px 22px; text-decoration: none; color: inherit; transition: border-color 0.12s ease;
-  }
-  .card:hover { border-color: var(--pos); }
-  .card h2 { font-size: 17px; font-weight: 700; margin: 0 0 4px; }
-  .card p { font-size: 13.5px; color: var(--ink-sec); margin: 0; line-height: 1.5; }
-  .foot { color: var(--ink-muted); font-size: 11.5px; line-height: 1.6; margin-top: 40px; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--sans); background: var(--page); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  /* top bar */
+  .top { border-bottom: 1px solid var(--border); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand svg { width: 26px; height: 26px; }
+  .brand b { font-size: 19px; letter-spacing: -0.01em; }
+  .top nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  .top nav a { text-decoration: none; font-size: 13.5px; color: var(--ink-sec); padding: 8px 10px; border-radius: 6px; }
+  .top nav a:hover { color: var(--ink); background: var(--surface-2); }
+
+  /* hero */
+  .hero { padding: 44px 0 14px; }
+  .eyebrow { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase;
+             color: var(--ink-muted); margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
+  .eyebrow::before { content: ""; width: 18px; height: 2px; background: var(--pos); }
+  .hero h1 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 14px; max-width: 760px; }
+  .hero p { color: var(--ink-sec); font-size: 16px; line-height: 1.6; margin: 0; max-width: 640px; }
+
+  /* N30 sections (Sports, Markets, ...): a labeled band holding one or more product panels */
+  .sect { padding: 30px 0 0; scroll-margin-top: 12px; }
+  .sect-h { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .sect-h h2 { margin: 0; font-size: 24px; letter-spacing: -0.015em; }
+  .sect-h h2 span { color: var(--pos); }
+  .sect-h p { margin: 0; color: var(--ink-sec); font-size: 14px; }
+  .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px 18px;
+           display: flex; flex-direction: column; min-width: 0; }
+  .panel-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .panel-h h3 { margin: 0; font-size: 19px; letter-spacing: -0.01em; }
+  .panel-h h3 a { text-decoration: none; }
+  .panel-h h3 a:hover { color: var(--pos); }
+  .chip { font-family: var(--mono); font-size: 11px; color: var(--ink-muted); background: var(--surface-2);
+          border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  .chip.live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--pos); margin-right: 6px; vertical-align: 1px; }
+  .desc { color: var(--ink-sec); font-size: 14px; line-height: 1.55; margin: 6px 0 14px; }
+
+  /* previews */
+  .preview { flex: 1; margin: 0 0 14px; }
+  .pv-title { font-size: 11.5px; color: var(--ink-muted); margin: 0 0 6px; }
+  table.mini { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.mini td { padding: 7px 0; border-top: 1px solid var(--gridline); }
+  table.mini td.r { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-sec); white-space: nowrap; padding-left: 10px; }
+  table.mini td.n { width: 26px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  table.mini td.t { font-weight: 600; }
+  .empty { color: var(--ink-muted); font-size: 13px; padding: 10px 0; border-top: 1px solid var(--gridline); }
+
+  .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 860px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tile { background: var(--surface-2); border-radius: 9px; padding: 11px 12px 8px; text-decoration: none; min-width: 0; display: block; }
+  .tile:hover { outline: 1px solid var(--pos); }
+  .tile .nm { font-size: 12px; color: var(--ink-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .px { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .tile .ch { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .up { color: var(--pos); } .dn { color: var(--neg); }
+  .tile svg { display: block; width: 100%; height: 26px; margin-top: 4px; }
+
+  /* links */
+  .links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .links a { font-size: 12.5px; text-decoration: none; color: var(--ink-sec); border: 1px solid var(--border);
+             border-radius: 999px; padding: 7px 11px; }
+  .links a:hover { color: var(--pos); border-color: var(--pos); }
+  .links a.primary { background: var(--pos); border-color: var(--pos); color: #fff; }
+  .links a.primary:hover { color: #fff; filter: brightness(1.08); }
+
+  .search { display: flex; max-width: 360px; margin: 0 0 14px; }
+  .search input { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: var(--page);
+                  border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; }
+  .search input:focus { outline: 2px solid var(--pos-soft); border-color: var(--pos); }
+
+  /* about / footer */
+  .about { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; margin: 34px 0 0; }
+  @media (max-width: 760px) { .about { grid-template-columns: minmax(0, 1fr); } }
+  .note { border: 1px dashed var(--border); border-radius: 12px; padding: 18px 20px; font-size: 13.5px; line-height: 1.6; color: var(--ink-sec); }
+  .note h4 { margin: 0 0 6px; font-size: 14px; color: var(--ink); }
+  .bell { display: block; width: 100%; max-width: 260px; height: 64px; margin: 4px 0 8px; }
+  footer { color: var(--ink-muted); font-size: 12px; padding: 30px 0 44px; }
 </style>
 </head>
 <body>
+<header class="top">
   <div class="wrap">
-    <p class="eyebrow">Personal research projects</p>
-    <div class="brand"><svg class="brand-mark" viewBox="0 0 72 72" aria-hidden="true"><path d="M4,60 C14,59 20,55 26,44 C30,36 32,10 36,10 C40,10 42,36 46,44 C52,55 58,59 68,60 L68,60 L4,60 Z" fill="var(--pos)" fill-opacity="0.4" stroke="none"></path><path d="M4,60 C14,59 20,55 26,44 C30,36 32,10 36,10 C40,10 42,36 46,44 C52,55 58,59 68,60" fill="none" stroke="var(--pos)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path></svg><h1>N30</h1></div>
-    <p class="subhead">
-      Data-driven football models and stock market dashboards, published as they're built &mdash; named for the
-      classic n&ge;30 rule of thumb, the threshold where a sample starts behaving predictably
-      enough to trust. Not betting or investment advice, and not a professional product &mdash; independent research
-      shared for interest.
-    </p>
-
-    <div class="section-cards">
-      <a class="card" href="cfb/index.html">
-        <h2>College Football</h2>
-        <p>2026 preseason composite ratings, a 10,000-season Monte Carlo playoff simulation, and a model-vs-market comparison, refreshed weekly.</p>
-      </a>
-      <a class="card" href="nfl/index.html">
-        <h2>NFL</h2>
-        <p>2026 preseason composite ratings (EPA-based) and a 10,000-season Monte Carlo simulation of the regular season, refreshed weekly.</p>
-      </a>
-      <a class="card" href="markets/index.html">
-        <h2>Stock Market</h2>
-        <p>US market overview refreshed every 15 minutes during trading hours, plus a page for every US stock and ETF: charts, SEC financials, valuation, dividends and quality scores. Also a screener, a compare tool, ETFs and a macro dashboard.</p>
-      </a>
-    </div>
-
-    <p class="foot">Built and maintained by Nicholas Wimsatt.</p>
+    <a class="brand" href="./" aria-label="N30 home">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M4,60 C14,59 20,55 26,44 C30,36 32,10 36,10 C40,10 42,36 46,44 C52,55 58,59 68,60 L68,60 L4,60 Z" fill="var(--pos)" fill-opacity="0.4"></path><path d="M4,60 C14,59 20,55 26,44 C30,36 32,10 36,10 C40,10 42,36 46,44 C52,55 58,59 68,60" fill="none" stroke="var(--pos)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <b>N30</b>
+    </a>
+    <!-- One link per N30 section; add new sections here too -->
+    <nav aria-label="Sections">
+      <a href="#sports">Sports</a>
+      <a href="#markets">Markets</a>
+    </nav>
   </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Personal research projects</p>
+    <h1>Sports models and market data, built in the open.</h1>
+    <p>Ratings and season simulations for college football and the NFL, and a US stock market dashboard that
+      updates through the trading day. Everything here is rebuilt automatically from public data.</p>
+  </section>
+
+  <!--
+    N30 sections. Each <section class="sect"> is one area of the site (Sports, Markets, ...) and holds
+    one panel per product. To add a section, copy a whole <section> block, give it a new id, and add a
+    link to it in the top nav. To add a product to an existing section, copy an <article class="panel">.
+  -->
+  <section class="sect" id="sports" aria-labelledby="h-sports">
+    <div class="sect-h"><h2 id="h-sports"><span>N30</span> Sports</h2><p>Composite ratings, simulations and the model vs. the betting market.</p></div>
+    <div class="panels">
+      <article class="panel">
+        <div class="panel-h"><h3><a href="cfb/index.html">College Football</a></h3><span class="chip" id="cfb-upd">2026 season</span></div>
+        <p class="desc">Composite ratings, 10,000-season playoff simulations, the projected CFP bracket and how the model stacks up against the market.</p>
+        <div class="preview">
+          <p class="pv-title">N30 model · top 5</p>
+          <div id="cfb-top"><div class="empty">Loading…</div></div>
+        </div>
+        <div class="links">
+          <a class="primary" href="cfb/model/index.html">Model</a>
+          <a href="cfb/bracket/index.html">CFP Bracket</a>
+          <a href="cfb/schedule/index.html">Weekly Schedule</a>
+          <a href="cfb/index.html">AP Top 25</a>
+          <a href="cfb/cfp/index.html">CFP Rankings</a>
+          <a href="cfb/performance/index.html">Model Performance</a>
+          <a href="cfb/standings/index.html">Standings</a>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-h"><h3><a href="nfl/index.html">NFL</a></h3><span class="chip" id="nfl-upd">2026 season</span></div>
+        <p class="desc">EPA-based composite ratings and a 10,000-season simulation of the schedule and playoffs, refreshed every week.</p>
+        <div class="preview">
+          <p class="pv-title">N30 model · top 5</p>
+          <div id="nfl-top"><div class="empty">Loading…</div></div>
+        </div>
+        <div class="links">
+          <a class="primary" href="nfl/index.html">Model</a>
+          <a href="nfl/bracket/index.html">Playoff Bracket</a>
+          <a href="nfl/schedule/index.html">Weekly Schedule</a>
+          <a href="nfl/standings/index.html">Standings</a>
+          <a href="nfl/leaders/index.html">Stat Leaders</a>
+          <a href="nfl/head_to_head.html">Head to Head</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="sect" id="markets" aria-labelledby="h-markets">
+    <div class="sect-h"><h2 id="h-markets"><span>N30</span> Markets</h2><p>US stocks and ETFs, updated every 15 minutes while the market is open.</p></div>
+    <div class="panels">
+      <article class="panel">
+        <div class="panel-h"><h3><a href="markets/index.html">Stock Market</a></h3><span class="chip" id="mkt-upd">US markets</span></div>
+        <p class="desc">A market overview with a sector heatmap and the day's movers, plus a page for every US stock and ETF: charts, SEC financials, valuation, dividends and quality scores.</p>
+        <form class="search" id="tk-form" role="search">
+          <input id="tk-in" type="text" placeholder="Look up a ticker, e.g. AAPL" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Ticker symbol">
+        </form>
+        <div class="preview"><div class="tiles" id="mkt-tiles"><div class="empty">Loading…</div></div></div>
+        <div class="links">
+          <a class="primary" href="markets/index.html">Overview</a>
+          <a href="markets/screener.html">Screener</a>
+          <a href="markets/compare.html">Compare</a>
+          <a href="markets/etfs.html">ETFs</a>
+          <a href="markets/macro.html">Macro</a>
+          <a href="markets/methodology.html">Methodology</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="about">
+    <div class="note">
+      <h4>Why "N30"?</h4>
+      <svg class="bell" viewBox="0 0 260 64" aria-hidden="true">
+        <line x1="0" y1="60" x2="260" y2="60" stroke="var(--gridline)" stroke-width="1.5"></line>
+        <path d="M6,60 C50,59 80,52 104,36 C118,26 122,6 130,6 C138,6 142,26 156,36 C180,52 210,59 254,60" fill="var(--pos-soft)" stroke="var(--pos)" stroke-width="2.5" stroke-linecap="round"></path>
+      </svg>
+      Named for the classic n&nbsp;≥&nbsp;30 rule of thumb: the sample size where averages start behaving predictably
+      enough to trust. One game or one trading day is noise; the signal shows up over many.
+    </div>
+    <div class="note">
+      <h4>Fine print</h4>
+      Independent research shared for interest. Not betting or investment advice, and not a professional product.
+      Data comes from public sources and can have gaps or errors. Each section's methodology page explains how
+      it's built.
+    </div>
+  </section>
+
+  <footer>Built and maintained by Nicholas Wimsatt.</footer>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const shortDate = (d) => `${MON[d.getMonth()]} ${d.getDate()}`;
+  const hide = (id) => { const p = $(id).closest(".preview"); if (p) p.style.display = "none"; };
+
+  // Ticker lookup -> the markets ticker page
+  $("tk-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const t = $("tk-in").value.trim().toUpperCase().replace(/[^A-Z0-9.\-^=]/g, "");
+    if (t) location.href = "markets/ticker.html?t=" + encodeURIComponent(t);
+  });
+
+  // Sports previews: the top rows and "GENERATED" stamp come straight from each published model page,
+  // so this page never goes stale. If a page's layout changes, its preview simply hides.
+  async function modelPreview(url, boxId, updId, cols) {
+    try {
+      const html = await (await fetch(url, { cache: "no-cache" })).text();
+      const gen = html.match(/GENERATED\s+(\d{4})-(\d{2})-(\d{2})/i);
+      if (gen) $(updId).textContent = "Updated " + shortDate(new Date(+gen[1], +gen[2] - 1, +gen[3]));
+      const table = new DOMParser().parseFromString(html, "text/html").querySelector("table");
+      const heads = [...table.querySelectorAll("th")].map((th) => th.textContent.trim());
+      const at = (name) => heads.indexOf(name);
+      const rows = [...table.querySelectorAll("tr")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent.trim()))
+        .filter((r) => r.length).slice(0, 5);
+      if (!rows.length || at("Team") < 0) throw new Error("layout");
+      $(boxId).innerHTML = `<table class="mini"><tbody>${rows.map((r) => `<tr><td class="n">${esc(at("Rank") >= 0 ? r[at("Rank")] : "")}</td><td class="t">${esc(r[at("Team")])}</td>${
+        cols.map(([h, fmt]) => (at(h) >= 0 ? `<td class="r">${esc(fmt(r[at(h)]))}</td>` : "")).join("")}</tr>`).join("")}</tbody></table>`;
+    } catch (e) { hide(boxId); }
+  }
+  modelPreview("cfb/model/index.html", "cfb-top", "cfb-upd", [["Record", (v) => v], ["Composite", (v) => "Rating " + v]]);
+  modelPreview("nfl/index.html", "nfl-top", "nfl-upd", [["Proj. W-L", (v) => v], ["SB%", (v) => (v && v !== "--" ? v + "% SB" : "")]]);
+
+  // Markets preview: live tiles from the 15-minute snapshot
+  function spark(vals, base) {
+    const v = (vals || []).filter((x) => x != null);
+    if (v.length < 2) return "";
+    const lo = Math.min(...v, base ?? Infinity), hi = Math.max(...v, base ?? -Infinity), W = 120, H = 26;
+    const y = (x) => (hi === lo ? H / 2 : H - 2 - ((x - lo) / (hi - lo)) * (H - 4));
+    const pts = v.map((x, i) => `${((i / (v.length - 1)) * W).toFixed(1)},${y(x).toFixed(1)}`).join(" ");
+    const up = v[v.length - 1] >= (base ?? v[0]);
+    const bl = base != null ? `<line x1="0" x2="${W}" y1="${y(base).toFixed(1)}" y2="${y(base).toFixed(1)}" stroke="var(--gridline)" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>` : "";
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${bl}<polyline points="${pts}" fill="none" stroke="var(--${up ? "pos" : "neg"})" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  const num = (x, d) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  fetch("/n30-live/snapshot.json", { cache: "no-cache" }).then((r) => r.json()).then((s) => {
+    const tiles = ["^GSPC", "^IXIC", "^DJI", "^TNX", "BTC-USD"].map((k) => s.tiles.find((t) => t.s === k)).filter(Boolean);
+    if (!tiles.length) throw new Error("no tiles");
+    $("mkt-tiles").innerHTML = tiles.map((t) => {
+      const rate = t.k === "rate";
+      const px = rate ? num(t.p, 2) + "%" : num(t.p, t.p >= 1000 ? 0 : 2);
+      const chg = t.pc == null ? "" : rate ? `${t.p - t.pv >= 0 ? "+" : ""}${num((t.p - t.pv) * 100, 0)} bp` : `${t.pc >= 0 ? "+" : ""}${num(t.pc, 2)}%`;
+      const cls = t.pc == null ? "" : t.pc >= 0 ? "up" : "dn";
+      return `<a class="tile" href="markets/ticker.html?t=${encodeURIComponent(t.s)}"><div class="nm">${esc(t.n)}</div><div class="px">${px}</div><div class="ch ${cls}">${chg}</div>${spark(t.spark, t.pv)}</a>`;
+    }).join("");
+    const st = s.status || "";
+    const open = /open/i.test(st) && !/closed/i.test(st);
+    const d = s.trade_date ? new Date(s.trade_date + "T12:00:00") : new Date(s.asof);
+    const upd = $("mkt-upd");
+    upd.textContent = open ? "Market open" : `Close · ${shortDate(d)}`;
+    if (open) upd.classList.add("live");
+  }).catch(() => hide("mkt-tiles"));
+})();
+</script>
 </body>
 </html>
