@@ -394,3 +394,38 @@ whole row's width to itself. */
 .bracket-superbowl-matchup .bracket-card {
   border: 1px solid var(--border); border-radius: 6px; background: var(--surface); min-width: 170px; justify-content: center;
 }
+
+/* --- "N30 Sports" site header (added 2027-01-01), matching the N30 Markets top bar: a full-width
+sticky bar with the N30 mark + section name and one tab per league. Built by _site_header in
+cfb_web / nfl_web, placed first inside .wrap, so it breaks out of .wrap's 980px column and
+.viz-root's top padding with negative margins (overflow-x: clip on .viz-root keeps the 100vw
+width from adding a horizontal scrollbar; clip, unlike hidden, doesn't break position: sticky). */
+.viz-root { overflow-x: clip; }
+.site-topbar {
+  position: sticky; top: 0; z-index: 50;
+  margin: -36px calc(50% - 50vw) 20px; padding: 0 20px;
+  background: var(--surface); border-bottom: 1px solid var(--gridline);
+}
+.site-topbar .st-inner { display: flex; align-items: center; gap: 18px; height: 52px; max-width: 980px; margin: 0 auto; }
+.site-topbar .st-brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font-size: 15px; flex: none; }
+.site-topbar .st-brand .home-mark { width: 22px; height: 22px; }
+.site-topbar .st-brand b { font-weight: 700; }
+.site-topbar .st-sec { color: var(--ink-sec); font-weight: 600; }
+.site-topbar .st-nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.site-topbar .st-nav::-webkit-scrollbar { display: none; }
+.site-topbar .st-nav a {
+  text-decoration: none; font-family: var(--sans); font-size: 13px; color: var(--ink-sec);
+  padding: 6px 10px; border-radius: 6px; white-space: nowrap;
+}
+.site-topbar .st-nav a:hover { color: var(--ink); background: var(--gridline); }
+.site-topbar .st-nav a.active { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--pos); border-radius: 0; }
+/* The header carries the home link now: the old top-bar row keeps only the week picker, and
+disappears on pages that have none. */
+.site-topbar ~ .top-bar .home-link { display: none; }
+.site-topbar ~ .top-bar { justify-content: flex-end; border-bottom: none; padding-bottom: 0; margin-bottom: 10px; }
+.site-topbar ~ .top-bar:not(:has(.snapshot-picker)) { display: none; }
+@media (max-width: 640px) {
+  .site-topbar { margin-top: -22px; padding: 0 14px; }  /* .viz-root's phone padding is 22px 14px */
+  .site-topbar .st-inner { gap: 10px; height: 48px; }
+  .site-topbar .st-nav a { padding: 8px 8px; }
+}
